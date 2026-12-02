@@ -33,140 +33,76 @@ public class PrintShortestPath {
     */
 
     //This dont work for lexicographically shortest
-    public static ArrayList<Integer> shortestPath(int V, int[][] edges, int src, int dest) {
-        List<List<List<Integer>>> list = new ArrayList<>();
+    public ArrayList<Integer> shortestPath(int V, int[][] edges, int src, int dest) {
 
-        int[] parent = new int[V+1];
-        int[] dis = new int[V+1];
+        int dist[] = new int[V+1];
+        List<List<List<Integer>>> list = new ArrayList();
 
 
         for(int i=0; i<V+1; i++){
             list.add(new ArrayList<>());
-            parent[i] = i;
-            dis[i] = Integer.MAX_VALUE;
+            dist[i] = Integer.MAX_VALUE;
         }
+
+        dist[src] = 0;
 
         for(int i=0; i<edges.length; i++){
             list.get(edges[i][0]).add(Arrays.asList(edges[i][1], edges[i][2]));
             list.get(edges[i][1]).add(Arrays.asList(edges[i][0], edges[i][2]));
         }
 
-        PriorityQueue<List<Integer>> queue = new PriorityQueue<>((a, b) -> Integer.compare(a.get(0) , b.get(0)));
-
+        PriorityQueue<List<Integer>> queue = new PriorityQueue<>((a, b) -> a.get(0) - b.get(0));
         queue.add(Arrays.asList(0, src));
-        dis[src] = 0;
+
+        ArrayList<Integer> ansList = new ArrayList<>();
 
         while(!queue.isEmpty()){
             List<Integer> temp = queue.poll();
             int d = temp.getFirst();
-            int ele = temp.getLast();
-            if(d > dis[ele]) continue;
-            for(List<Integer> i: list.get(ele)){
-                int ud = d+i.getLast();
-                if(ud<dis[i.getFirst()]){
-                    dis[i.getFirst()] = ud;
-                    parent[i.getFirst()] = ele;
-                    queue.add(Arrays.asList(ud, i.getFirst()));
-                }
-            }
-        }
+            int node = temp.getLast();
 
-        ArrayList<Integer> ans = new ArrayList<>();
-
-        if(dis[dest] == Integer.MAX_VALUE){
-            ans.add(-1);
-            return ans;
-        }
-
-
-        int index = dest;
-        ans.add(dest);
-
-        while(true){
-            ans.add(parent[index]);
-            index = parent[index];
-            if(index == src) break;
-        }
-
-        Collections.reverse(ans);
-
-        return ans;
-
-    }
-
-
-    //Lexicographically shortest
-    public static ArrayList<Integer> shortestPathTest(int V, int[][] edges, int src, int dest) {
-        List<List<List<Integer>>> list = new ArrayList<>();
-
-        int[] dis = new int[V+1];
-
-
-        for(int i=0; i<V+1; i++){
-            list.add(new ArrayList<>());
-            dis[i] = Integer.MAX_VALUE;
-        }
-
-        for(int i=0; i<edges.length; i++){
-            list.get(edges[i][0]).add(Arrays.asList(edges[i][1], edges[i][2]));
-            list.get(edges[i][1]).add(Arrays.asList(edges[i][0], edges[i][2]));
-        }
-
-        PriorityQueue<List<String>> queue = new PriorityQueue<>((a, b) -> Integer.compare(Integer.parseInt(a.get(0)) , Integer.parseInt(b.get(0))));
-
-        queue.add(Arrays.asList(String.valueOf(0), String.valueOf(src), src+"."));
-        dis[src] = 0;
-
-        ArrayList<Integer> ans = new ArrayList<>();
-
-
-        while(!queue.isEmpty()){
-            List<String> temp = queue.poll();
-            int d = Integer.parseInt(temp.getFirst());
-            int ele = Integer.parseInt(temp.get(1));
-            String s = temp.getLast();
-            if(d > dis[ele]) continue;
-            if(ele == dest){
-                if(ans.isEmpty()){
-                    String[] arr = s.split("\\.");
-                    for(String str: arr){
-                        ans.add(Integer.valueOf(str));
-                    }
+            if(dist[node] < d) continue;
+            if(node == dest) {
+                if(ansList.isEmpty()){
+                    ansList = new ArrayList<>(temp);
                 }else{
-                    ans =  getLex(ans, s);
+                    ansList = new ArrayList<>(findLexShort(ansList, temp));
                 }
             }
-            for(List<Integer> i: list.get(ele)){
-                int ud = d+i.getLast();
-                if(ud<dis[i.getFirst()]){
-                    dis[i.getFirst()] = ud;
-                    queue.add(Arrays.asList(String.valueOf(ud), String.valueOf(i.getFirst()), s+i.getFirst()+"."));
+
+            for(List<Integer> l : list.get(node)){
+                List<Integer> finList = new ArrayList<>(temp);
+                int cNode = l.getFirst();
+                int cDis = l.getLast();
+                int newDist = d+cDis;
+                if(newDist <= dist[cNode]){
+                    dist[cNode] = newDist;
+                    finList.add(cNode);
+                    finList.set(0,newDist);
+                    queue.add(finList);
                 }
             }
         }
 
-
-        if(ans.isEmpty()){
-            ans.add(-1);
-            return ans;
+        if(ansList.isEmpty()) {
+            ansList.add(-1);
+            return ansList;
         }
 
-        return ans;
+        return new ArrayList<>(ansList.subList(1, ansList.size()));
+
     }
 
-    public static ArrayList<Integer> getLex(ArrayList<Integer> l1, String s){
-        ArrayList<Integer> l2 = new ArrayList<>();
-        String[] arr = s.split("\\.");
-        for(String str: arr){
-            l2.add(Integer.valueOf(str));
-        }
-        for (int i = 0; i < Math.min(l1.size(), l2.size()); i++) {
-            if (!l1.get(i).equals(l2.get(i))) {
-                return l1.get(i) < l2.get(i) ? l1 : l2;
-            }
+
+    public List<Integer> findLexShort(List<Integer> l1, List<Integer> l2){
+        int min = Math.min(l1.size(), l2.size());
+        for(int i=0; i< min; i++){
+            if(l1.get(i) < l2.get(i)) return l1;
+            else if(l1.get(i) > l2.get(i)) return l2;
         }
 
-        return l1.size() <= l2.size() ? l1 : l2;
+        if(l1.size() < l2.size()) return l1;
+        return l2;
     }
 
 }

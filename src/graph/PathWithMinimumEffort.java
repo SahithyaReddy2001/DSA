@@ -33,7 +33,19 @@ public record PathWithMinimumEffort() {
     1 <= heights[i][j] <= 106*/
 
 
-    //TODO: NEED PROPER REVISION
+
+    // Time Complexity:
+    // O(M*N) - Initializing the distance matrix.
+    // O((V+E) * log E) - Dijkstra using PriorityQueue.
+    // Each cell has at most 4 neighbours.
+    // V = M*N and E = O(4*M*N).
+    // Final TC: O(M*N*log(M*N))
+
+    // Space Complexity:
+    // O(M*N) - Distance matrix.
+    // O(E) = O(M*N) - PriorityQueue (worst case).
+    // O(1) - Direction arrays and temporary variables.
+    // Final SC: O(M*N)
     public static int minimumEffortPath(int[][] heights) {
         int m = heights.length;
         int n = heights[0].length;
@@ -54,6 +66,7 @@ public record PathWithMinimumEffort() {
             int r = temp.get(1);
             int c = temp.get(2);
             if(r == m-1 && c == n-1) return diff;
+            if(dist[r][c] < diff) continue;
             for(int i=0; i<4; i++){
                 int row = delRow[i] + r;
                 int col = delCol[i] + c;
