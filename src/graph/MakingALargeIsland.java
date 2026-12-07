@@ -24,7 +24,7 @@ public class MakingALargeIsland {
                 for(int k=0; k<4; k++){
                     int row = i+delRow[k];
                     int col = j+delCol[k];
-                    if(row>=0 && row<n && col>=0 && col<n && grid[row][col] == 1){
+                    if(row>=0 && row<n && col>=0 && col<n && grid[row][col] == 1 && findPar((i*n)+j, parent) != findPar((row*n)+col, parent)){
                         unionBySize(parent, size, (i*n)+j , (row*n)+col);
                     }
                 }
